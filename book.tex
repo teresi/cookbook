@@ -1,0 +1,30 @@
+% Family cookbook for binding into a physical book
+%
+% Adds the frontispiece
+% Applies imposition to combine pages for printing on an 8.5x11 inch sheet
+%
+% SEE: https://ctan.math.utah.edu/ctan/tex-archive/macros/latex/contrib/pdfpages/pdfpages.pdf?utm_source=chatgpt.com
+
+\documentclass{article}
+
+\usepackage[
+    paperwidth=11in,
+    paperheight=8.5in,
+    margin=0pt
+]{geometry}
+
+\usepackage{pdfpages}
+
+\begin{document}
+
+% MAGIC: signature 16 to use 4 sheets together (double sided)
+% which results in 16 pages per signature
+\includepdfmerge[
+    signature=16  % must be a multiple of 4
+]{
+    % INFO: the hyphen '-' means include all pages from the pdf
+    frontispiece.pdf, -,
+    cookbook.pdf, -
+}
+
+\end{document}

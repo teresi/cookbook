@@ -12,14 +12,19 @@ _archive_dir := $(_root_dir)/archive
 MAKEFLAGS += --no-print-directory
 LATEXFLAGS = -bibtex -pdf -time -use-make -auxdir=build
 
-SRC := cookbook.tex
-OBJ := cookbook.pdf
-CHAPTERS := $(notdir $(wildcard src/*))
+# each chapter can be built individually for faster dev builds
+CHAPTER_TEX := $(wildcard src/*/chapter.tex)
+CHAPTERS := $(patsubst src/%/chapter.tex,%,$(CHAPTER_TEX))
 
-# FUTURE: move class file to it's own repo
-SRC += family_cookbook.cls
-# recipes are in ./src/
-SRC += $(shell find ./src -name "*.tex" -type f)
+# top level tex files either include the recipes or are standalone
+TEX_ROOTS := \
+	cookbook.tex \
+	rescaled.tex \
+	book.tex \
+	endpaper.tex \
+	preface.tex \
+	recipe_snippet.tex \
+	$(CHAPTER_TEX)
 
 OBJ_ARCHIVE := cookbook_$(shell date +"%Y%m%d").pdf
 
@@ -47,6 +52,7 @@ help:                     ## show usage
 
 
 # dummy dependency to force gnu make to delegate to latexmk
+.PHONY: FORCE_MAKE
 FORCE_MAKE:
 
 
@@ -58,26 +64,20 @@ $(_build_dir):
 	mkdir $(_build_dir)
 
 
+# build an individual chapter (e.g. make desserts)
 .PHONY: $(CHAPTERS)
 $(CHAPTERS):
 	latexmk $(LATEXFLAGS) -cd src/$@/chapter.tex
 
 
 .PHONY: install
-install: SHELL:=/usr/bin/env bash
 install:                  ## install LaTeX dependencies w/ tlmgr
-	tlmgr install $$(<requirements.txt)
+	tlmgr install $(shell cat requirements.txt)
 
 
 .PHONY: clean
-clean:  ## remove temporary files
-	latexmk $(LATEXFLAGS) -f -C cookbook.tex
-	latexmk $(LATEXFLAGS) -f -C rescaled.tex
-	latexmk $(LATEXFLAGS) -f -C book.tex
-	latexmk $(LATEXFLAGS) -f -C cookbook-imp.tex
-	latexmk $(LATEXFLAGS) -f -C endpaper.tex
-	latexmk $(LATEXFLAGS) -f -C preface.tex
-	latexmk $(LATEXFLAGS) -f -C recipe_snippet.tex
+clean:                    ## remove temporary files
+	latexmk $(LATEXFLAGS) -f -C $(TEX_ROOTS)
 	$(MAKE) -ik -C $(_root_dir)/images/cookbook_assets/ clean
 
 
@@ -101,28 +101,7 @@ $(OBJ_ARCHIVE): cookbook.pdf $(_archive_dir)
 endpaper.pdf: endpaper.tex
 
 
-.PHONY: rescaled.pdf
-rescaled.pdf: rescaled.tex cookbook.pdf
-	# TODO: rename; this is no longer a rescale, but a way to add the frontispiece
-	latexmk $(LATEXFLAGS) rescaled.tex
-
-
-# TODO rename rescaled.tex to book.tex, b/c we aren't rescaling anymore
-cookbook-imp.pdf: rescaled.pdf
-	@# SEE https://metacpan.org/dist/PDF-Imposition/view/bin/pdf-impose.pl
-	@# TODO need install script for PDF-Imposition
-	@# TODO need install script for cpan (?)
-	@# SEE http://www.cpan.org/modules/INSTALL.html
-	@# NOTE previously I had a rescale rule to go from 6x9 to 5.5x11, but
-	@# working directly in the 8.5x11 format was easier to handle the spacing for
-	pdf-impose.pl rescaled.pdf --schema 2up --paper 8.5in:11in --signature 16 cookbook-imp.pdf
-	@# TODO see if this can be replaced with pdfpages https://mirror2.sandyriver.net/pub/ctan/macros/latex/contrib/pdfpages/pdfpages.pdf
-
-
-book.pdf: cookbook-imp.pdf  ## cookbook as a mock-up for printing on letter paper
-	@# TODO is there a better way to get these margins rather than trial/error?
-	@# NB the margins are in points, though there _should_ be 72 pt / inch
-	pdfcrop --margins '-41 -41 -41 -41' cookbook-imp.pdf book.pdf
+book.pdf: frontispiece.pdf cookbook.pdf
 
 
 .PHONY: uploads            # PNGs for use in the readme, via teresi.github.io

@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{pdfpages}
+\usepackage[paperheight=8.5in,paperwidth=5.5in]{geometry}
+\pagenumbering{gobble}  % no page numbers
+
+\graphicspath{
+    {./images/cookbook_assets/assets/}
+}
+
+\begin{document}
+
+% NB: need an empty page on page 1 b/c the book opens right
+% and the empty page will get pasted over by the end paper
+% this means the frontispiece is on the left
+% and the title is on the right
+\null
+\newpage
+
+\begin{center}
+    \makebox[\textwidth]{
+        \includegraphics[width=0.99\textwidth]{
+            ex_libris_encourage_beautiful
+        }
+    }
+    \vfill
+\end{center}
+\pagebreak
+
+\end{document}

@@ -48,12 +48,12 @@ tlmgr                        # install tex packages
 TeX packages:
 ```
 less requirements.txt        # list of tex packages
+make install                 # install tex packages with tlmgr
 ```
 
 Also:
 ```
 bash
-perl
 make
 git
 git-lfs
@@ -85,12 +85,12 @@ ghostcript
 - [x] refactor frontispiece / title graphics, commit images somewhere
 - [x] reduce requirements list
 - [x] upgrade from nicefrac to xfrac
+- [x] cleanup perl / cpan script, add to makefile
+- [x] remove texlive installer
+- [x] use \includepdf for imposition instead of perl to reduce dependencies
 - [ ] warning on minitoc: you have used minitoc but not tableofcontents
 - [ ] fleshout index by ingredient or keywords etc.
 - [ ] move family_cookbook.cls to another repo
-- [ ] remove texlive installer
 - [ ] add license
-- [ ] cleanup perl / cpan script, add to makefile
-- [ ] try using \includepdf for imposition instead of perl to reduce dependencies
 - [ ] add front matter according to the [novel package](https://mirror2.sandyriver.net/pub/ctan/macros/luatex/latex/novel/doc/novel-documentation.html) docs?
 - [ ] fix spacing for 1 col ingredients (before/after)
