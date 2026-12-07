@@ -135,7 +135,55 @@
 \def\@seccntformat#1{\adforn{33} \csname the#1\endcsname\quad}%
 \makeatother
 
-% show servings, time, etc. w/ icons
+%% show servings, time, etc. w/ icons
+%\ExplSyntaxOn
+%% keys
+%\keys_define:nn { mymodule/recipestats }
+%{
+%    servings .tl_set:N = \l_mymodule_servings_tl,
+%    preptime .tl_set:N = \l_mymodule_preptime_tl,
+%    bakingtime .tl_set:N = \l_mymodule_bakingtime_tl,
+%    source .tl_set:N = \l_mymodule_source_tl,
+%    original .tl_set:N = \l_mymodule_origin_tl,
+%    inactivetime .tl_set:N = \l_mymodule_inactivetime_tl,
+%}
+%\NewDocumentEnvironment{recipestats}{O{}}
+%{
+%    \keys_set:nn { mymodule/recipestats } { #1 }
+%    % BUG a multicols doesn't left justify the icons?
+%    % FUTURE using a multicols may be preferred so that missing icons aren't just blank cells?
+%    % but that would change the order...
+%    \begin{tabular}{clclcl}
+%        \tl_if_empty:NTF \l_mymodule_preptime_tl%
+%        {& &}
+%        {\Gloves & \l_mymodule_preptime_tl &}
+%
+%        \tl_if_empty:NTF \l_mymodule_bakingtime_tl
+%        {& &}
+%        {\oven & \l_mymodule_bakingtime_tl &}
+%
+%        \tl_if_empty:NTF \l_mymodule_source_tl
+%        {& \\}
+%        {\PaperLandscape & \l_mymodule_source_tl \\}
+%
+%        \tl_if_empty:NTF \l_mymodule_servings_tl
+%        {& &}
+%        {\Dish & \l_mymodule_servings_tl &}
+%
+%        \tl_if_empty:NTF \l_mymodule_inactivetime_tl
+%        {& &}
+%        {\faClockO & \l_mymodule_inactivetime_tl &}
+%
+%        \tl_if_empty:NTF \l_mymodule_origin_tl
+%        {& \\}
+%        {\faBook & \l_mymodule_origin_tl \\}
+%    }
+%    {
+%    \end{tabular}
+%}
+%\ExplSyntaxOff
+
+% show servings, time, etc.
 \ExplSyntaxOn
 % keys
 \keys_define:nn { mymodule/recipestats }
@@ -146,45 +194,74 @@
     source .tl_set:N = \l_mymodule_source_tl,
     original .tl_set:N = \l_mymodule_origin_tl,
     inactivetime .tl_set:N = \l_mymodule_inactivetime_tl,
+    hasstats .tl_set:N = \l_mymodule_has_stats_tl,
+
 }
 \NewDocumentEnvironment{recipestats}{O{}}
 {
     \keys_set:nn { mymodule/recipestats } { #1 }
-    % BUG a multicols doesn't left justify the icons?
-    % FUTURE using a multicols may be preferred so that missing icons aren't just blank cells?
-    % but that would change the order...
-    \begin{tabular}{clclcl}
-        \tl_if_empty:NTF \l_mymodule_preptime_tl%
-        {& &}
-        {\Gloves & \l_mymodule_preptime_tl &}
 
-        \tl_if_empty:NTF \l_mymodule_bakingtime_tl
-        {& &}
-        {\oven & \l_mymodule_bakingtime_tl &}
+    % has_stats = has_prep OR has_bake OR has_rest OR has_servings
+    \bool_set_false:N \l_mymodule_has_stats_tl
+    \tl_if_empty:NF \l_mymodule_preptime_tl
+    { \bool_set_true:N \l_mymodule_has_stats_tl }
+    \tl_if_empty:NF \l_mymodule_bakingtime_tl
+    { \bool_set_true:N \l_mymodule_has_stats_tl }
+    \tl_if_empty:NF \l_mymodule_inactivetime_tl
+    { \bool_set_true:N \l_mymodule_has_stats_tl }
+    \tl_if_empty:NF \l_mymodule_servings_tl
+    { \bool_set_true:N \l_mymodule_has_stats_tl }
+
+    \bool_if:NT \l_mymodule_has_stats_tl
+    {
+        \noindent
+        \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llll}
+
+            \tl_if_empty:NTF \l_mymodule_preptime_tl
+            {&}
+            {\textsc{prep} &}
+
+            \tl_if_empty:NTF \l_mymodule_bakingtime_tl
+            {&}
+            {\textsc{bake} &}
+
+            \tl_if_empty:NTF \l_mymodule_inactivetime_tl
+            {&}
+            {\textsc{rest} &}
+
+            \tl_if_empty:NTF \l_mymodule_servings_tl
+            {}
+            {\textsc{makes}} \\
+
+            \l_mymodule_preptime_tl &
+            \l_mymodule_bakingtime_tl &
+            \l_mymodule_inactivetime_tl &
+            \l_mymodule_servings_tl
+
+        \end{tabular*}
+        \par\medskip
+    }
+
+    \noindent
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lr}
 
         \tl_if_empty:NTF \l_mymodule_source_tl
-        {& \\}
-        {\PaperLandscape & \l_mymodule_source_tl \\}
-
-        \tl_if_empty:NTF \l_mymodule_servings_tl
-        {& &}
-        {\Dish & \l_mymodule_servings_tl &}
-
-        \tl_if_empty:NTF \l_mymodule_inactivetime_tl
-        {& &}
-        {\faClockO & \l_mymodule_inactivetime_tl &}
+        {&}
+        {\emph{Source:\ \l_mymodule_source_tl} &}
 
         \tl_if_empty:NTF \l_mymodule_origin_tl
-        {& \\}
-        {\faBook & \l_mymodule_origin_tl \\}
-    }
-    {
-    \end{tabular}
-}
-\ExplSyntaxOff
+        {}
+        {\emph{Adapted:\ \l_mymodule_origin_tl}}
 
+    \end{tabular*}
+    \par\vspace{-6pt}  % MAGIC: experimental, reduce space between sources & line for better visual grouping
+    \noindent\rule{\linewidth}{0.2pt}
+    \par\medskip
+}
+
+\ExplSyntaxOff
 \newenvironment{recipeabstract}%
-{\medskip\itshape}
+{\itshape}
 {\medbreak}
 
 % a 3 col tabular for ingredients
