@@ -135,57 +135,10 @@
 \def\@seccntformat#1{\adforn{33} \csname the#1\endcsname\quad}%
 \makeatother
 
-%% show servings, time, etc. w/ icons
-%\ExplSyntaxOn
-%% keys
-%\keys_define:nn { mymodule/recipestats }
-%{
-%    servings .tl_set:N = \l_mymodule_servings_tl,
-%    preptime .tl_set:N = \l_mymodule_preptime_tl,
-%    bakingtime .tl_set:N = \l_mymodule_bakingtime_tl,
-%    source .tl_set:N = \l_mymodule_source_tl,
-%    original .tl_set:N = \l_mymodule_origin_tl,
-%    inactivetime .tl_set:N = \l_mymodule_inactivetime_tl,
-%}
-%\NewDocumentEnvironment{recipestats}{O{}}
-%{
-%    \keys_set:nn { mymodule/recipestats } { #1 }
-%    % BUG a multicols doesn't left justify the icons?
-%    % FUTURE using a multicols may be preferred so that missing icons aren't just blank cells?
-%    % but that would change the order...
-%    \begin{tabular}{clclcl}
-%        \tl_if_empty:NTF \l_mymodule_preptime_tl%
-%        {& &}
-%        {\Gloves & \l_mymodule_preptime_tl &}
-%
-%        \tl_if_empty:NTF \l_mymodule_bakingtime_tl
-%        {& &}
-%        {\oven & \l_mymodule_bakingtime_tl &}
-%
-%        \tl_if_empty:NTF \l_mymodule_source_tl
-%        {& \\}
-%        {\PaperLandscape & \l_mymodule_source_tl \\}
-%
-%        \tl_if_empty:NTF \l_mymodule_servings_tl
-%        {& &}
-%        {\Dish & \l_mymodule_servings_tl &}
-%
-%        \tl_if_empty:NTF \l_mymodule_inactivetime_tl
-%        {& &}
-%        {\faClockO & \l_mymodule_inactivetime_tl &}
-%
-%        \tl_if_empty:NTF \l_mymodule_origin_tl
-%        {& \\}
-%        {\faBook & \l_mymodule_origin_tl \\}
-%    }
-%    {
-%    \end{tabular}
-%}
-%\ExplSyntaxOff
-
 % show servings, time, etc.
 \ExplSyntaxOn
-% keys
+% TODO: refactor 'original' to 'adapted'
+% TODO: refactor 'bakingtime' to 'cook'?
 \keys_define:nn { mymodule/recipestats }
 {
     servings .tl_set:N = \l_mymodule_servings_tl,
@@ -195,7 +148,6 @@
     original .tl_set:N = \l_mymodule_origin_tl,
     inactivetime .tl_set:N = \l_mymodule_inactivetime_tl,
     hasstats .tl_set:N = \l_mymodule_has_stats_tl,
-
 }
 \NewDocumentEnvironment{recipestats}{O{}}
 {
